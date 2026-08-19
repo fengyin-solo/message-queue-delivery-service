@@ -13,7 +13,7 @@ func (p *Record002Packet) Snapshot() *Record002Packet {
 	if p == nil {
 		return nil
 	}
-	return &Record002Packet{ID: p.ID, Topic: p.Topic, Items: p.Items, State: p.State, Version: p.Version, Attempts: p.Attempts}
+	return &Record002Packet{ID: p.ID, Topic: p.Topic, Items: append([]string(nil), p.Items...), State: p.State, Version: p.Version, Attempts: p.Attempts}
 }
 
 func (p *Record002Packet) Ready() bool {

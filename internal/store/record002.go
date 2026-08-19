@@ -30,13 +30,13 @@ func (s *Record002Store) Get() *model.Record002Packet {
 		return nil
 	}
 	p := s.packet
-	return p
+	return &model.Record002Packet{ID: p.ID, Topic: p.Topic, Items: append([]string(nil), p.Items...), State: p.State, Version: p.Version, Attempts: p.Attempts}
 }
 
 func (s *Record002Store) Apply(version int, state string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	
+	if version < s.version { return false }
 	s.version = version
 	if s.packet != nil {
 		s.packet.State = state
