@@ -36,7 +36,10 @@ func (s *Record010Store) Get() *model.Record010Packet {
 func (s *Record010Store) Apply(version int, state string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	
+	// 只接受更新的版本，旧版本（回滚/过期投递）不能覆盖最终结果。
+	if version < s.version {
+		return false
+	}
 	s.version = version
 	if s.packet != nil {
 		s.packet.State = state
