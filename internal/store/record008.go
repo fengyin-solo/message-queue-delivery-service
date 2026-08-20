@@ -33,10 +33,17 @@ func (s *Record008Store) Get() *model.Record008Packet {
 	return p
 }
 
+// Apply transitions the stored packet to state at version. It enforces
+// optimistic concurrency: an update from an older attempt (version < current)
+// is rejected so that a late-arriving retry can never overwrite the final
+// committed state. The success event is only ever consistent with the newest
+// committed version.
 func (s *Record008Store) Apply(version int, state string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	
+	if version < s.version {
+		return false
+	}
 	s.version = version
 	if s.packet != nil {
 		s.packet.State = state
