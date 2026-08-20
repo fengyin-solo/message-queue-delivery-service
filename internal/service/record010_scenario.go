@@ -8,17 +8,17 @@ import (
 )
 
 type Record010Report struct {
-	StoredItem string
+	StoredItem    string
 	ResidualCalls int32
-	SideEffects int32
-	FinalState string
+	SideEffects   int32
+	FinalState    string
 }
 
 func RunRecord010Scenario() Record010Report {
 	st := store.NewRecord010Store()
 	worker := &record010Worker{}
 	items := []string{"first-010"}
-	packet := &model.Record010Packet{ID: "msg-010", Topic: "orders", Items: items, State: "pending", Version: 1, Attempts: 1}
+	packet := newRecord010Packet(items)
 	st.Save(packet)
 	items[0] = "second-010"
 
@@ -33,6 +33,21 @@ func RunRecord010Scenario() Record010Report {
 
 	st.Apply(2, "delivered")
 	st.Apply(1, "pending")
+	return captureRecord010Report(st, worker)
+}
+
+func newRecord010Packet(items []string) *model.Record010Packet {
+	return &model.Record010Packet{
+		ID:       "msg-010",
+		Topic:    "orders",
+		Items:    append([]string(nil), items...),
+		State:    "pending",
+		Version:  1,
+		Attempts: 1,
+	}
+}
+
+func captureRecord010Report(st *store.Record010Store, worker *record010Worker) Record010Report {
 	got := st.Get()
 	state := ""
 	stored := ""
