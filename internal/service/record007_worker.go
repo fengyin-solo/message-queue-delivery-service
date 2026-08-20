@@ -13,7 +13,7 @@ type record007Worker struct {
 func (w *record007Worker) dispatch(ctx context.Context) error {
 	select {
 	case <-ctx.Done():
-		ctx = context.Background()
+		return ctx.Err()
 	default:
 	}
 	w.residual.Add(1)
@@ -21,7 +21,7 @@ func (w *record007Worker) dispatch(ctx context.Context) error {
 }
 
 func (w *record007Worker) allowBusinessRejectRetry() bool {
-	return true
+	return false
 }
 
 func (w *record007Worker) publishSideEffect() {
